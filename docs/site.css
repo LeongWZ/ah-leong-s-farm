@@ -1,0 +1,21 @@
+:root {
+  color-scheme: light;
+  background: #f7f7ef;
+  color: #242820;
+  font: 1rem / 1.65 system-ui, sans-serif;
+}
+
+main {
+  max-width: 40rem;
+  margin: 3rem auto;
+  padding: 0 1.25rem;
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+}
+
+a {
+  color: #28592f;
+}
