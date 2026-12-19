@@ -33,24 +33,28 @@ class MainMenuViewController: UIViewController {
 
         let newGameButton = createButton(title: "New Game", color: .systemGreen, action: #selector(startButtonTapped))
         let loadGameButton = createButton(title: "Load Game", color: .systemBlue, action: #selector(loadButtonTapped))
+        let privacyButton = createButton(
+            title: "Privacy Policy", color: .darkGray, action: #selector(openPrivacyPolicy)
+        )
 
-        view.addSubview(titleLabel)
-        view.addSubview(newGameButton)
-        view.addSubview(loadGameButton)
+        let menu = UIStackView(arrangedSubviews: [titleLabel, newGameButton, loadGameButton, privacyButton])
+        menu.axis = .vertical
+        menu.alignment = .center
+        menu.spacing = 12
+        menu.setCustomSpacing(20, after: titleLabel)
+        menu.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(menu)
 
+        let safeArea = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
-            titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            titleLabel.bottomAnchor.constraint(equalTo: newGameButton.topAnchor, constant: -20),
-
-            newGameButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            newGameButton.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: 20),
+            menu.centerXAnchor.constraint(equalTo: safeArea.centerXAnchor),
+            menu.centerYAnchor.constraint(equalTo: safeArea.centerYAnchor),
             newGameButton.widthAnchor.constraint(equalToConstant: 200),
             newGameButton.heightAnchor.constraint(equalToConstant: 50),
-
-            loadGameButton.topAnchor.constraint(equalTo: newGameButton.bottomAnchor, constant: 20),
-            loadGameButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            loadGameButton.widthAnchor.constraint(equalToConstant: 200),
-            loadGameButton.heightAnchor.constraint(equalToConstant: 50)
+            loadGameButton.widthAnchor.constraint(equalTo: newGameButton.widthAnchor),
+            loadGameButton.heightAnchor.constraint(equalTo: newGameButton.heightAnchor),
+            privacyButton.widthAnchor.constraint(equalTo: newGameButton.widthAnchor),
+            privacyButton.heightAnchor.constraint(equalToConstant: 44)
         ])
     }
 
@@ -75,6 +79,25 @@ class MainMenuViewController: UIViewController {
         let sessionVC = SessionListViewController(loadSessionDelegate: self)
         sessionVC.modalPresentationStyle = .overFullScreen
         present(sessionVC, animated: true)
+    }
+
+    @objc private func openPrivacyPolicy() {
+        guard let url = URL(string: "https://leongwz.github.io/ah-leong-s-farm/privacy.html") else {
+            return
+        }
+
+        UIApplication.shared.open(url) { [weak self] opened in
+            guard !opened else {
+                return
+            }
+            let alert = UIAlertController(
+                title: "Unable to Open Privacy Policy",
+                message: "Please try again or contact support@askdomi.app.",
+                preferredStyle: .alert
+            )
+            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            self?.present(alert, animated: true)
+        }
     }
 
     override var prefersStatusBarHidden: Bool {
