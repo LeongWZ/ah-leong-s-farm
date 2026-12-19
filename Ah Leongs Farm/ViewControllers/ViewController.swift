@@ -92,6 +92,7 @@ class ViewController: UIViewController {
         gameRenderer.setScene(gameScene)
 
         gameScene.anchorPoint = CGPoint(x: 0.5, y: 0.5)
+        gameScene.scaleMode = .resizeFill
         skView.presentScene(gameScene)
     }
 

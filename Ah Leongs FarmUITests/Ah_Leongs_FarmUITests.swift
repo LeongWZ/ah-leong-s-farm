@@ -32,6 +32,36 @@ final class Ah_Leongs_FarmUITests: XCTestCase {
     }
 
     @MainActor
+    func testInterfaceOrientationByDevice() {
+        let device = XCUIDevice.shared
+        device.orientation = .portrait
+        defer { device.orientation = .portrait }
+
+        let app = XCUIApplication()
+        app.launch()
+        let newGame = app.buttons["New Game"]
+        XCTAssertTrue(newGame.waitForExistence(timeout: 5))
+
+        let expectsPortrait = UIDevice.current.userInterfaceIdiom == .pad
+        let window = app.windows.firstMatch
+        XCTAssertEqual(window.frame.height > window.frame.width, expectsPortrait)
+
+        newGame.tap()
+        let market = app.buttons["Market"]
+        XCTAssertTrue(market.waitForExistence(timeout: 5))
+        XCTAssertTrue(market.isHittable)
+
+        device.orientation = .landscapeRight
+        XCTAssertGreaterThan(window.frame.width, window.frame.height)
+        XCTAssertTrue(market.isHittable)
+
+        device.orientation = .portrait
+        XCTAssertEqual(window.frame.height > window.frame.width, expectsPortrait)
+        market.tap()
+        XCTAssertTrue(app.staticTexts["Market"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testFarmMarketQuestsAndSavedGame() {
         XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
